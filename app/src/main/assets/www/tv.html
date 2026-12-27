@@ -2,9 +2,9 @@
 <style>html,body{margin:0;height:100%;background:#0d2733;overflow:hidden;cursor:none}
 canvas{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
 #help{position:absolute;top:3vh;left:2vw;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:rgba(255,255,255,.92);border-radius:1.2vw;padding:1vw;font:1.5vw sans-serif;color:#17333f}
-#help img{width:8vw;height:8vw;margin-right:1.2vw}#help b{font-size:1.9vw}</style>
+#help img{width:8vw;height:8vw}#help b{font-size:1.9vw}</style>
 <canvas id="c" width="1280" height="720"></canvas>
-<div id="help" style="display:none"><img id="qr" alt=""><div><span id="say">Scan a drawing at</span><br><b id="url"></b></div></div>
+<div id="help" style="display:none"><img id="qr" alt=""><div id="off"><b>No network</b><br>Connect the Fire TV to Wi-Fi</div></div>
 <script>
 /* Old-style JavaScript on purpose: TV browsers can be years behind. */
 var W=1280,H=720,MAX=18,cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -79,8 +79,7 @@ function toggleHelp(){shown=!shown;draw()}
 function info(){var r=new XMLHttpRequest();r.open('GET','/api/info?'+Date.now());r.timeout=5000;
  r.onloadend=function(){if(r.status==200){var u=JSON.parse(r.responseText).url;if(u!==url){url=u;
    qr.style.display=u?'':'none';if(u)qr.src='/qr.svg?'+encodeURIComponent(u);
-   document.getElementById('say').textContent=u?'Scan a drawing at':'No network';
-   document.getElementById('url').textContent=u?u.replace('http://',''):'Connect the Fire TV to Wi-Fi';draw()}}
+   document.getElementById('off').style.display=u?'none':'';draw()}}
   setTimeout(info,5000)};r.send()}
 info();
 </script></html>

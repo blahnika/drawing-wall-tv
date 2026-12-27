@@ -1,48 +1,47 @@
 # Drawing Wall TV
 
-Color a sheet, photograph it with a phone or tablet, and watch it come alive on a Fire TV Cube.
-The Cube does all the work: no computer, cloud or internet is needed once the app is installed.
+Color a sheet, photograph it with a phone or tablet, and watch it come alive on a Fire TV Stick.
+The Stick does all the work: no computer, cloud or internet is needed once the app is installed.
 
-**Status:** works on an Android TV emulator (API 36). The phone page opens and looks right on an iPhone.
-Not yet tested: a real Cube, or scanning a real sheet with a phone.
+## How to use it
 
-## Set it up on the Cube
+1. **Print the sheets.** Use `drawing-wall/coloring-sheets.pdf`, or tap **Print coloring sheets** on
+   the phone page. There is a bunny, penguin, dino, bird and fish.
+2. **Color one.** Write a name in the name box and it floats above the animal on the TV.
+3. **Open Drawing Wall on the TV.** Leave it open while people are scanning.
+4. **Point an iPhone or iPad camera at the QR code on the TV** and tap the link. The phone must be on
+   the same Wi-Fi as the TV.
+5. **Tap Scan a drawing** and photograph the whole page, with all four corner squares showing.
+6. **Look at the TV.** The drawing appears in a few seconds, then joins the others.
 
-1. Print `drawing-wall/coloring-sheets.pdf`.
-2. Turn on ADB debugging in the Cube's developer options, then on the Mac:
+## Good to know
 
-       adb connect CUBE-IP:5555
-       ./gradlew :app:installDebug
-
-   If `adb` isn't found, use `~/Library/Android/sdk/platform-tools/adb`. Close any running
-   emulator first, because `installDebug` installs on every connected device.
-3. Open **Drawing Wall** on the Cube and point an iPhone or iPad camera at the QR code on the TV.
-   Both must be on the same Wi-Fi.
-
-## Use it
-
-- Get all four corner squares in the photo.
-- The remote's Select button hides or shows the QR card.
-- The TV shows the newest 18 drawings. The Cube keeps the newest 200, even after a restart.
-- Remove drawings from the phone page. It can also print more sheets.
-- Phones can only connect while the app is running.
+- Only the printed sheets work. Plain paper won't scan.
+- If a photo doesn't work, the phone says why. Lay the page flat in good light and try again.
+- Several phones can be used. Scans are handled one at a time.
+- The remote's Select button hides or shows the QR code.
+- The TV shows the newest 18 drawings and keeps the newest 200, even after a restart.
+- To remove a drawing, tap **Remove** under it on the phone page. This can't be undone, and anyone
+  on the phone page can do it.
+- If the TV says "No network", reconnect the Fire TV to Wi-Fi.
 - There is no login. Keep it on your home network.
 
-## Try it without a Cube
+## Install it on a Fire TV
 
-**On the Mac:** run `./gradlew :core:runDesktop` and open http://localhost:8080/tv.
-To scan with a phone on the same Wi-Fi, open `http://MAC-IP:8080`.
+Works on a Fire TV Stick 4K Max with Fire OS 8. It needs an Android-based Fire OS and won't install on
+Vega OS.
 
-**On an Android TV emulator:** in Android Studio's Device Manager, create a TV device with an
-arm64-v8a image (Apple silicon Macs only), then run the app. Phones can't reach the emulator, so
-send it a test photo from the Mac:
+1. On the TV, turn on ADB debugging in the developer options. If they're missing, press Select seven
+   times on the device name under About.
+2. Find the TV's IP address under About > Network.
+3. On the Mac, in this folder:
 
-    adb forward tcp:18080 tcp:8080
-    curl -F "photo=@core/src/test/resources/bunny.jpg" http://localhost:18080/api/scan
+       adb connect FIRE-TV-IP:5555
+       ./gradlew :app:installDebug
 
-## Development
+4. Accept the prompt on the TV. If the first try says "failed to authenticate", connect again.
 
-    ./gradlew :core:test             # scanner and server tests
-    ./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+If `adb` isn't found, use `~/Library/Android/sdk/platform-tools/adb`. Close any running emulator
+first, because `installDebug` installs on every connected device.
 
-Project layout, technical notes and remaining work are in [INSTRUCTIONS.md](INSTRUCTIONS.md).
+For development, testing and technical notes, see [INSTRUCTIONS.md](INSTRUCTIONS.md).
