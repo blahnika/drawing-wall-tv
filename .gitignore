@@ -1,0 +1,12 @@
+.DS_Store
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.apk
+captures/
+__pycache__/
+.venv/
+drawing-wall/data/
+/coloring-sheets.pdf

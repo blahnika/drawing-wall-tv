@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Drawing Wall TV</title>
+<style>html,body{margin:0;height:100%;background:#0d2733;overflow:hidden;cursor:none}
+canvas{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+#help{position:absolute;top:3vh;left:2vw;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:rgba(255,255,255,.92);border-radius:1.2vw;padding:1vw;font:1.5vw sans-serif;color:#17333f}
+#help img{width:8vw;height:8vw;margin-right:1.2vw}#help b{font-size:1.9vw}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<div id="help" style="display:none"><img id="qr" alt=""><div><span id="say">Scan a drawing at</span><br><b id="url"></b></div></div>
+<script>
+/* Old-style JavaScript on purpose: TV browsers can be years behind. */
+var W=1280,H=720,MAX=18,cv=document.getElementById('c'),g=cv.getContext('2d');
+function fit(){var s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+window.onresize=fit;fit();
+var SIZE={bunny:170,penguin:180,dino:230,bird:130,fish:115};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function layer(){var c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function ell(b,x,y,rx,ry){b.save();b.translate(x,y);b.scale(rx,ry);b.beginPath();b.arc(0,0,1,0,7);b.restore();b.fill()}
+var bg=layer();(function(){var b=bg.getContext('2d'),i,k,G=b.createLinearGradient(0,0,0,430);
+ G.addColorStop(0,'#3f8fb5');G.addColorStop(1,'#f6dcc0');b.fillStyle=G;b.fillRect(0,0,W,H);
+ b.fillStyle='#fff3d0';ell(b,1040,130,52,52);
+ function hill(y,a,f,p,col){b.fillStyle=col;b.beginPath();b.moveTo(0,H);for(var x=0;x<=W;x+=10)b.lineTo(x,y+Math.sin(x*f+p)*a+Math.sin(x*f*2.3+p)*a*.4);b.lineTo(W,H);b.fill()}
+ hill(330,50,.006,1,'#8fb6c9');hill(385,30,.008,3,'#bcd7e2');hill(430,16,.007,5,'#eef6f9');
+ function tree(x,y,s){b.fillStyle='#6b4a35';b.fillRect(x-s*.06,y-s*.15,s*.12,s*.2);
+  for(k=0;k<3;k++){var t=y-s*(.12+k*.24),w=s*(.36-k*.08);b.fillStyle='#2f6b5e';b.beginPath();b.moveTo(x-w,t);b.lineTo(x,t-s*.42);b.lineTo(x+w,t);b.fill();
+   b.fillStyle='#fff';b.beginPath();b.moveTo(x-w*.45,t-s*.23);b.lineTo(x,t-s*.42);b.lineTo(x+w*.45,t-s*.23);b.lineTo(x+w*.15,t-s*.18);b.lineTo(x-w*.15,t-s*.24);b.fill()}}
+ [[60,455,170],[150,440,120],[235,450,145],[430,442,90],[820,440,95],[1010,445,130],[1110,455,175],[1220,460,205]].forEach(function(t){tree(t[0],t[1],t[2])});
+ b.fillStyle='#d5e6ee';ell(b,640,672,560,84);b.fillStyle='#2f8fa8';ell(b,640,676,540,72);b.fillStyle='#46a9bf';ell(b,600,664,440,42)})();
+var flakes=[],actors=[],known={},sparks=[],n;
+for(n=0;n<70;n++)flakes.push({x:rnd(0,W),y:rnd(0,H),r:rnd(1.5,4),v:rnd(18,50),p:rnd(0,6)});
+function sprite(im,w){var c=document.createElement('canvas');c.width=w;c.height=Math.max(1,Math.round(w*im.height/im.width));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+function add(d,fresh){var im=new Image();im.onload=function(){if(!known[d.id])return;
+  var w=SIZE[d.kind]*Math.min(1,im.width/im.height+.15),lo=d.kind=='bird'?90:d.kind=='fish'?655:490,hi=d.kind=='bird'?300:d.kind=='fish'?690:590;
+  var a={id:d.id,k:d.kind,s:sprite(im,Math.round(w*1.8)),w:w,x:rnd(180,W-180),y:rnd(lo,hi),dir:Math.random()<.5?-1:1,v:rnd(.8,1.2),p:rnd(0,6),age:fresh?0:9,rest:0};
+  if(d.name){var m=new Image();m.onload=function(){var h=26,q=m.width/m.height*h;if(q>130){h*=130/q;q=130}a.n=m;a.nw=q;a.nh=h};m.src='/img/'+d.id+'-name.png'}
+  actors.push(a);
+  if(fresh)for(var i=0;i<40;i++)sparks.push({x:W/2,y:H/2-20,a:rnd(0,6.3),v:rnd(120,420),t:0,c:['#ffd23f','#ff7a59','#fff','#7de2d1'][i%4]})};
+ im.src='/img/'+d.id+'.png'}
+var first=true;
+function poll(){var r=new XMLHttpRequest();r.open('GET','/api/drawings?'+Date.now());r.timeout=8000;
+ r.onloadend=function(){if(r.status==200){try{var all=JSON.parse(r.responseText).slice(-MAX),now={},i;
+   for(i=0;i<all.length;i++)now[all[i].id]=1;
+   for(i in known)if(!now[i])delete known[i];
+   actors=actors.filter(function(a){return now[a.id]});
+   for(i=0;i<all.length;i++)if(!known[all[i].id]){known[all[i].id]=1;add(all[i],!first)}first=false}catch(e){}}
+  setTimeout(poll,1500)};r.send()}
+poll();
+function drawBody(a,t){var s=a.s,w=a.w,h=w*s.height/s.width;
+ if(a.k=='fish'||a.k=='bird'){var N=16,cw=s.width/N,i,u,amp=a.k=='fish'?h*.1:h*.12;
+  for(i=0;i<N;i++){u=1-i/N;var dy=a.k=='fish'?Math.sin(t*7+a.p-u*3)*amp*u*u:Math.sin(t*9+a.p)*amp*(Math.abs(i/N-.45)*2-.4);
+   g.drawImage(s,i*cw,0,cw,s.height,-w/2+i*w/N,-h+dy,w/N+.7,h)}}
+ else g.drawImage(s,-w/2,-h,w,h);return h}
+function step(a,t,dt){a.age+=dt;var sp=0,lift=0,rot=0,sx=1,sy=1,ph;
+ if(a.rest>0)a.rest-=dt;else if(a.age>3&&Math.random()<dt*.12&&a.k!='fish'&&a.k!='bird')a.rest=rnd(1,3);
+ var go=a.rest<=0&&a.age>3;
+ if(a.k=='bunny'){ph=((t*1.5*a.v+a.p)%1);if(go&&ph<.62){var q=ph/.62;lift=Math.sin(q*Math.PI)*58;sp=135;rot=(q-.5)*.3;sy=1+.07*Math.sin(q*Math.PI)}else if(go){sy=1-.1*Math.sin((ph-.62)/.38*Math.PI)}sx=2-sy}
+ else if(a.k=='penguin'){if(go){sp=32;rot=Math.sin(t*6+a.p)*.11;lift=Math.abs(Math.sin(t*6+a.p))*5}}
+ else if(a.k=='dino'){if(go){sp=40;rot=Math.sin(t*3.5+a.p)*.035;lift=Math.abs(Math.sin(t*3.5+a.p))*7}}
+ else if(a.k=='bird'){sp=75;lift=Math.sin(t*1.3+a.p)*28}
+ else{sp=48;lift=Math.sin(t*1.6+a.p)*5}
+ a.x+=sp*a.v*a.dir*dt;var e=a.k=='fish'?230:90;if(a.x<e)a.dir=1;if(a.x>W-e)a.dir=-1;
+ var x=a.x,y=a.y,z=a.k=='bird'||a.k=='fish'?1:.75+(a.y-490)/250;
+ if(a.age<3){var m=a.age<2.2?0:(a.age-2.2)/.8;m=m*m*(3-2*m);var pop=Math.min(1,a.age/.4),big=2*pop*(1+.12*Math.sin(a.age*9)*Math.max(0,1-a.age));
+  x=W/2+(x-W/2)*m;y=H/2+170+(y-H/2-170)*m;z=big+(z-big)*m;lift*=m}
+ if(a.k!='bird'&&a.k!='fish'&&a.age>3){g.fillStyle='rgba(40,80,100,.18)';ell(g,x,y,a.w*.36*z*(1-lift/200),8*z)}
+ g.save();g.translate(x,y-lift);g.scale(a.dir*z*sx,z*sy);g.rotate(rot);var h=drawBody(a,t);g.restore();
+ if(a.n){var zz=Math.max(1,z*.9),nw=a.nw*zz,nh=a.nh*zz,ny=y-lift-h*z*sy-nh-14;
+  g.fillStyle='rgba(255,255,255,.82)';g.fillRect(x-nw/2-8,ny-4,nw+16,nh+8);g.drawImage(a.n,x-nw/2,ny,nw,nh)}}
+var last=0;
+function frame(ms){var t=ms/1000,dt=Math.min(.05,t-last),i,f;last=t;g.drawImage(bg,0,0);
+ g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=2;for(i=0;i<5;i++){var rx=360+i*140+Math.sin(t*.5+i)*20;g.beginPath();g.moveTo(rx,640+i%3*22);g.lineTo(rx+60,640+i%3*22);g.stroke()}
+ actors.sort(function(a,b){return (a.age<3)-(b.age<3)||a.y-b.y});for(i=0;i<actors.length;i++)step(actors[i],t,dt);
+ g.fillStyle='#fff';for(i=0;i<flakes.length;i++){f=flakes[i];f.y+=f.v*dt;if(f.y>H+5){f.y=-5;f.x=rnd(0,W)}g.beginPath();g.arc(f.x+Math.sin(t+f.p)*14,f.y,f.r,0,7);g.fill()}
+ for(i=sparks.length-1;i>=0;i--){f=sparks[i];f.t+=dt;if(f.t>1.2){sparks.splice(i,1);continue}g.globalAlpha=1-f.t/1.2;g.fillStyle=f.c;g.fillRect(f.x+Math.cos(f.a)*f.v*f.t,f.y+Math.sin(f.a)*f.v*f.t+200*f.t*f.t,10,10)}g.globalAlpha=1;
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+/* Help card. The remote's Select button calls toggleHelp(). */
+var help=document.getElementById('help'),qr=document.getElementById('qr'),shown=true,url;
+function draw(){help.style.display=shown&&url!==undefined?'':'none'}
+function toggleHelp(){shown=!shown;draw()}
+function info(){var r=new XMLHttpRequest();r.open('GET','/api/info?'+Date.now());r.timeout=5000;
+ r.onloadend=function(){if(r.status==200){var u=JSON.parse(r.responseText).url;if(u!==url){url=u;
+   qr.style.display=u?'':'none';if(u)qr.src='/qr.svg?'+encodeURIComponent(u);
+   document.getElementById('say').textContent=u?'Scan a drawing at':'No network';
+   document.getElementById('url').textContent=u?u.replace('http://',''):'Connect the Fire TV to Wi-Fi';draw()}}
+  setTimeout(info,5000)};r.send()}
+info();
+</script></html>

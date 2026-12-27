@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Drawing Wall</string>
+    <string name="start_failed">Drawing Wall couldn\'t start.\n\n%1$s\n\nClose any app using port 8080, then open Drawing Wall again.</string>
+    <style name="Wall" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

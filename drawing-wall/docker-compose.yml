@@ -1,0 +1,7 @@
+services:
+  drawing-wall:
+    build: .
+    container_name: drawing-wall
+    restart: unless-stopped
+    ports: ["8090:8080"]
+    volumes: ["./data:/data"]
