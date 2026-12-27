@@ -36,6 +36,8 @@ needed at runtime. Sideloaded, never published.
 
 - Tested on a desktop JVM: scanner, storage, server routes, phone page, TV page, help card.
 - Checked without a device: the manifest and resources link, and the Activity compiles.
+- Opened on an iPhone from the Mac server (`runDesktop`) and looked right. No sheet was scanned;
+  that will be done with the APK on the Cube (step 5).
 
 ## Still to do
 

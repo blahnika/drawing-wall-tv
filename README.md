@@ -3,7 +3,8 @@
 Color a sheet, photograph it with a phone or tablet, and watch it come alive on a Fire TV Cube.
 The Cube does all the work: no computer, cloud or internet is needed once the app is installed.
 
-**Status:** works on an Android TV emulator (API 36). Not yet tested on a real Cube.
+**Status:** works on an Android TV emulator (API 36). The phone page opens and looks right on an iPhone.
+Not yet tested: a real Cube, or scanning a real sheet with a phone.
 
 ## Set it up on the Cube
 
