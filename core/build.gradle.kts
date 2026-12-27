@@ -9,7 +9,7 @@ java {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    api("org.nanohttpd:nanohttpd:2.3.1")   // WallServer extends NanoHTTPD, so :app needs it too
     implementation("com.google.zxing:core:3.5.3")
     // Android supplies org.json, and :app supplies the Android build of OpenCV.
     // Both have the same Java API as these desktop versions.

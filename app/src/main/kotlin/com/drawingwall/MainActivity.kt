@@ -5,6 +5,7 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -17,6 +18,7 @@ import android.widget.TextView
 import org.opencv.android.OpenCVLoader
 import java.io.File
 import java.io.IOException
+import java.net.BindException
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
@@ -35,15 +37,7 @@ class MainActivity : Activity() {
     private fun startServer() {
         try {
             check(OpenCVLoader.initLocal()) { "The image library didn't load." }
-            val s = WallServer(
-                WallServer.PORT,
-                Scanner { asset("masks/$it.png") ?: error("Missing mask for $it") },
-                DrawingStore(File(filesDir, "drawings")),
-                ::asset,
-                { lanAddress()?.let { "http://$it:${WallServer.PORT}" } },
-                { Log.e(TAG, "Request failed", it) },
-            )
-            s.start(SOCKET_TIMEOUT_MS, true)
+            val s = openServer() ?: return
             runOnUiThread {
                 if (isDestroyed) {
                     s.stop()
@@ -56,6 +50,32 @@ class MainActivity : Activity() {
             Log.e(TAG, "Start failed", e)
             runOnUiThread { if (!isDestroyed) showMessage(getString(R.string.start_failed, e.message ?: e.toString())) }
         }
+    }
+
+    /**
+     * Reopening the app quickly can start this before the old Activity has released the port, so a
+     * busy port is retried. Each try reloads the saved drawings. Null if this Activity has closed.
+     */
+    private fun openServer(): WallServer? {
+        val giveUp = SystemClock.elapsedRealtime() + PORT_WAIT_MS
+        while (!isDestroyed) {
+            val s = WallServer(
+                WallServer.PORT,
+                Scanner { asset("masks/$it.png") ?: error("Missing mask for $it") },
+                DrawingStore(File(filesDir, "drawings")),
+                ::asset,
+                { lanAddress()?.let { "http://$it:${WallServer.PORT}" } },
+                { Log.e(TAG, "Request failed", it) },
+            )
+            try {
+                s.start(SOCKET_TIMEOUT_MS, true)
+                return s
+            } catch (e: BindException) {
+                if (SystemClock.elapsedRealtime() > giveUp) throw e
+                Thread.sleep(250)
+            }
+        }
+        return null
     }
 
     @SuppressLint("SetJavaScriptEnabled")     // only this app's own pages are loaded
@@ -135,5 +155,6 @@ class MainActivity : Activity() {
     private companion object {
         const val TAG = "DrawingWall"
         const val SOCKET_TIMEOUT_MS = 30_000
+        const val PORT_WAIT_MS = 15_000
     }
 }

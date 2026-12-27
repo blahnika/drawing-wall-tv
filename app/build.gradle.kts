@@ -23,5 +23,5 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 
 dependencies {
     implementation(project(":core"))
-    implementation("org.opencv:opencv:4.12.0")
+    implementation("org.opencv:opencv:4.10.0")   // 4.12 crashes when scanning on the Apple silicon TV emulator
 }

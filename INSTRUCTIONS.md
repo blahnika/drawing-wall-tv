@@ -26,7 +26,8 @@ needed at runtime. Sideloaded, never published.
 
 - `Sheets.kt` must match `templates.py`. Add animals only at the end of `KINDS`; marker ids depend on order.
 - NanoHTTPD 2.3.1's `parseBody()` crashes on normal photos. `WallServer.firstFile()` replaces it.
-- `core` compiles against desktop OpenCV 4.9 and runs on Android OpenCV 4.12. Use APIs found in both.
+- `core` compiles against desktop OpenCV 4.9 and runs on Android OpenCV 4.10. Use APIs found in both.
+  Android OpenCV 4.12 crashes when scanning on the Apple silicon TV emulator (SIGILL in `warpPerspective`).
 - Release every Mat (use `MatPool`). Scans run one at a time.
 - minSdk is 25. `File.renameTo` is used because `java.nio.file` needs API 26.
 - There is no login. The server is for a home network only.
