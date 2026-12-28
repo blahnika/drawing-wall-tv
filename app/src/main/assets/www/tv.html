@@ -9,7 +9,8 @@ canvas{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%)
 <script>
 /* Old-style JavaScript on purpose: TV browsers can be years behind. */
 var MAX=18,cv=document.getElementById('c'),g=cv.getContext('2d');
-function fit(){var s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+/* Not innerWidth: on a TV it grows to fit the canvas before the canvas is resized, which zooms the picture in. */
+function fit(){var d=document.documentElement,s=Math.min(d.clientWidth/W,d.clientHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 window.onresize=fit;fit();
 var SIZE={bunny:170,penguin:180,dino:230,bird:130,fish:115};
 /* The sky drifts through the scene's skies, SKY seconds each. A changing picture may also stop a TV dimming itself. */

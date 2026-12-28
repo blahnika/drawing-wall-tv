@@ -83,4 +83,6 @@ function paint(c,land,s){var b=c.getContext('2d'),i,G=b.createLinearGradient(0,0
  if(s[6]){b.fillStyle=s[3];ell(b,s[4],s[5],s[6],s[6])}
  tinted=tinted||layer();var d=tinted.getContext('2d');d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);d.drawImage(land,0,0);
  d.globalCompositeOperation='source-atop';d.fillStyle=s[2];d.fillRect(0,0,W,H);b.drawImage(tinted,0,0)}
-function newLand(id){var l=layer();SCENES[id].land(l.getContext('2d'));return l}
+/* Draws a scene's land. One layer is wiped and reused: on the TV emulator, a new layer could show bits of the last scene. */
+var landLayer;
+function newLand(id){landLayer=landLayer||layer();var b=landLayer.getContext('2d');b.clearRect(0,0,W,H);SCENES[id].land(b);return landLayer}
