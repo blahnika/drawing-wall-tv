@@ -9,7 +9,7 @@ needed at runtime. Sideloaded, never published.
 - `app/`: Android only. One full-screen Activity starts the server and shows `/tv` in a WebView.
 - `core/`: plain Kotlin, no Android imports. Scanner (OpenCV), storage and web server, tested on the Mac.
 - `app/src/main/assets/www/`: the TV page and phone page. `tv.html` stays old-style JavaScript (ES5),
-  because a TV's WebView may be old.
+  because a TV's WebView may be old. `scenes.js` draws the backgrounds for both pages, so it is ES5 too.
 - `drawing-wall/`: the original Python app and the reference for scanner behavior.
   `templates.py` defines the printed sheets.
 - `tools/`: scripts that regenerate the assets and test photos from the Python app.
@@ -39,6 +39,8 @@ run the app. Phones can't reach the emulator, so send it a test photo from the M
 - NanoHTTPD 2.3.1's `parseBody()` crashes on normal photos. `WallServer.firstFile()` replaces it.
 - `core` compiles against desktop OpenCV 4.9 and runs on Android OpenCV 4.10. Use APIs found in both.
   Android OpenCV 4.12 crashes when scanning on the Apple silicon TV emulator (SIGILL in `warpPerspective`).
+- To add a background, add an entry to `SCENES` in `scenes.js`. The phone button appears by itself.
+  Keep the sky, ground and water in the same places so the animals fit.
 - Release every Mat (use `MatPool`). Scans run one at a time.
 - minSdk is 25. `File.renameTo` is used because `java.nio.file` needs API 26.
 - There is no login. The server is for a home network only.
@@ -55,10 +57,12 @@ run the app. Phones can't reach the emulator, so send it a test photo from the M
     it sending over Wi-Fi. That is just over the 3-second target.
   - About 60 frames per second with 18 drawings. The target was 30.
   - Select toggles the help card. Home, Back, quick reopening and restarting work, and drawings are kept.
+  - The screen stayed on for over 15 minutes with no remote input.
+- Backgrounds: all six switch from the phone page in Chrome on the Mac.
 
 ## Still to check
 
-1. The screen stays on for 15 minutes.
+1. The six backgrounds and the day-to-night sky run smoothly on the Fire TV Stick.
 2. The app and its banner show in the Fire TV's app list.
 3. The wall recovers after turning Wi-Fi off and on.
 4. Real sheets scan from both an iPhone and an iPad.

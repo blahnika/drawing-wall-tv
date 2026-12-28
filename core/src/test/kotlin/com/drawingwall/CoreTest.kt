@@ -79,9 +79,16 @@ class CoreTest {
             return code to JSONObject(String(body))
         }
         try {
-            for (p in listOf("/", "/tv", "/print", "/sheet/dino.png", "/qr.svg")) assertEquals(p, 200, call(p).first)
+            for (p in listOf("/", "/tv", "/scenes.js", "/print", "/sheet/dino.png", "/qr.svg")) assertEquals(p, 200, call(p).first)
             for (p in listOf("/img/index.json", "/img/../index.json", "/sheet/cat.png", "/nope")) assertEquals(p, 404, call(p).first)
             assertEquals("http://10.0.0.5:8080", JSONObject(String(call("/api/info").second)).getString("url"))
+
+            fun background() = JSONObject(String(call("/api/info").second)).getString("background")
+            assertEquals("snow", background())
+            assertEquals(200, call("/api/background/space", ByteArray(0)).first)
+            assertEquals(404, call("/api/background/../space", ByteArray(0)).first)
+            assertEquals("space", background())
+            assertEquals("the background survives a restart", "space", DrawingStore(dir).background)
 
             val (code, first) = upload("bunny.jpg")
             assertEquals(200, code); assertEquals("bunny", first.getString("kind"))

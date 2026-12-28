@@ -7,10 +7,15 @@ h1{font-size:28px;margin:8px 0 20px}.go{display:block;max-width:420px;margin:0 a
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:24px}
 .c{background:#fff;border-radius:12px;padding:10px}.c img{width:100%;height:100px;object-fit:contain}
 .c button{font:inherit;font-size:15px;border:0;background:none;color:#a3301b;padding:10px;width:100%}
+h2{font-size:20px;margin:32px 0 12px}#bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto}
+#bgs button{font:inherit;font-size:14px;color:inherit;background:#fff;border:3px solid transparent;border-radius:12px;padding:4px 4px 8px}
+#bgs button[aria-pressed=true]{border-color:#c8452d;font-weight:700}#bgs canvas{display:block;width:100%;border-radius:7px;margin-bottom:6px}
 </style><h1>Drawing Wall</h1>
 <label class="go">Scan a drawing<input id="f" type="file" accept="image/jpeg,image/png" capture="environment"></label>
 <div id="msg" role="status">Get all four corner squares in the photo.</div>
-<a href="/print">Print coloring sheets</a><div id="list"></div>
+<a href="/print">Print coloring sheets</a>
+<h2>Background on the TV</h2><div id="bgs"></div><div id="list"></div>
+<script src="/scenes.js"></script>
 <script>
 var f=document.getElementById('f'),msg=document.getElementById('msg'),list=document.getElementById('list');
 async function load(){var d=await (await fetch('/api/drawings')).json();list.innerHTML='';
@@ -25,4 +30,12 @@ f.onchange=async function(){if(!f.files[0])return;msg.textContent='Scanning…';
   msg.textContent=r.ok?'Look at the TV! Your '+j.kind+' is on its way.':j.error;load()}
  catch(e){msg.textContent="Couldn't reach the server. Is this phone on the home Wi-Fi?"}f.value=''};
 load();
+/* Background buttons, with previews drawn by the same code as the TV. */
+var bgs=document.getElementById('bgs'),big=layer();
+function mark(id){for(var b of bgs.children)b.setAttribute('aria-pressed',b.dataset.id==id)}
+Object.keys(SCENES).forEach(function(id){var b=document.createElement('button'),c=document.createElement('canvas');b.dataset.id=id;c.width=320;c.height=180;
+ paint(big,newLand(id),SCENES[id].skies[0]);c.getContext('2d').drawImage(big,0,0,320,180);b.append(c,SCENES[id].name);
+ b.onclick=async function(){try{var r=await fetch('/api/background/'+id,{method:'POST'});if(!r.ok)throw 0;mark(id);msg.textContent='Look at the TV! The background is changing.'}
+  catch(e){msg.textContent="Couldn't change the background. Is this phone on the home Wi-Fi?"}};bgs.append(b)});
+fetch('/api/info').then(function(r){return r.json()}).then(function(j){mark(j.background)});
 </script></html>

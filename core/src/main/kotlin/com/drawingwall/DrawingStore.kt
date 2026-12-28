@@ -6,7 +6,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-/** Saved drawings: PNG files plus index.json, newest last. */
+/** Saved drawings: PNG files plus index.json, newest last. Also remembers the chosen background. */
 class DrawingStore(private val dir: File, private val keep: Int = 200) {
 
     private class Item(val id: String, val kind: String, val hasName: Boolean, val time: Double) {
@@ -15,9 +15,19 @@ class DrawingStore(private val dir: File, private val keep: Int = 200) {
 
     private val index = File(dir, "index.json")
     private val items = ArrayList<Item>()
+    private val backgroundFile = File(dir, "background.txt")
+
+    /** A scene id from scenes.js. The TV shows the snowy forest if it doesn't know the id. */
+    var background: String = "snow"
+        @Synchronized get
+        @Synchronized set(value) {
+            backgroundFile.writeText(value)
+            field = value
+        }
 
     init {
         dir.mkdirs()
+        if (backgroundFile.isFile) backgroundFile.readText().takeIf { BACKGROUND.matches(it) }?.let { background = it }
         if (index.exists()) {
             try {
                 val a = JSONArray(index.readText())
@@ -74,6 +84,7 @@ class DrawingStore(private val dir: File, private val keep: Int = 200) {
 
     companion object {
         val ID = Regex("[0-9a-f]{12}")
+        val BACKGROUND = Regex("[a-z]{1,20}")
         private val FILE = Regex("[0-9a-f]{12}(-name)?\\.png")
     }
 }

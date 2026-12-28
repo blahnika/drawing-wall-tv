@@ -14,6 +14,13 @@ The Stick does all the work: no computer, cloud or internet is needed once the a
 5. **Tap Scan a drawing** and photograph the whole page, with all four corner squares showing.
 6. **Look at the TV.** The drawing appears in a few seconds, then joins the others.
 
+## Change the background
+
+On the phone page, tap a picture under **Background on the TV**: Snowy forest, Flower meadow, Sunny
+beach, Dino valley, Under the sea or Outer space. The TV changes within a few seconds and remembers the
+choice. The animals stay. The colors drift slowly while
+it runs, and four of the scenes go from day to night and back every 8 minutes.
+
 ## Good to know
 
 - Only the printed sheets work. Plain paper won't scan.

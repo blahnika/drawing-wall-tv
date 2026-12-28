@@ -5,27 +5,23 @@ canvas{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%)
 #help img{width:8vw;height:8vw}#help b{font-size:1.9vw}</style>
 <canvas id="c" width="1280" height="720"></canvas>
 <div id="help" style="display:none"><img id="qr" alt=""><div id="off"><b>No network</b><br>Connect the Fire TV to Wi-Fi</div></div>
+<script src="/scenes.js"></script>
 <script>
 /* Old-style JavaScript on purpose: TV browsers can be years behind. */
-var W=1280,H=720,MAX=18,cv=document.getElementById('c'),g=cv.getContext('2d');
+var MAX=18,cv=document.getElementById('c'),g=cv.getContext('2d');
 function fit(){var s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 window.onresize=fit;fit();
 var SIZE={bunny:170,penguin:180,dino:230,bird:130,fish:115};
-function rnd(a,b){return a+Math.random()*(b-a)}
-function layer(){var c=document.createElement('canvas');c.width=W;c.height=H;return c}
-function ell(b,x,y,rx,ry){b.save();b.translate(x,y);b.scale(rx,ry);b.beginPath();b.arc(0,0,1,0,7);b.restore();b.fill()}
-var bg=layer();(function(){var b=bg.getContext('2d'),i,k,G=b.createLinearGradient(0,0,0,430);
- G.addColorStop(0,'#3f8fb5');G.addColorStop(1,'#f6dcc0');b.fillStyle=G;b.fillRect(0,0,W,H);
- b.fillStyle='#fff3d0';ell(b,1040,130,52,52);
- function hill(y,a,f,p,col){b.fillStyle=col;b.beginPath();b.moveTo(0,H);for(var x=0;x<=W;x+=10)b.lineTo(x,y+Math.sin(x*f+p)*a+Math.sin(x*f*2.3+p)*a*.4);b.lineTo(W,H);b.fill()}
- hill(330,50,.006,1,'#8fb6c9');hill(385,30,.008,3,'#bcd7e2');hill(430,16,.007,5,'#eef6f9');
- function tree(x,y,s){b.fillStyle='#6b4a35';b.fillRect(x-s*.06,y-s*.15,s*.12,s*.2);
-  for(k=0;k<3;k++){var t=y-s*(.12+k*.24),w=s*(.36-k*.08);b.fillStyle='#2f6b5e';b.beginPath();b.moveTo(x-w,t);b.lineTo(x,t-s*.42);b.lineTo(x+w,t);b.fill();
-   b.fillStyle='#fff';b.beginPath();b.moveTo(x-w*.45,t-s*.23);b.lineTo(x,t-s*.42);b.lineTo(x+w*.45,t-s*.23);b.lineTo(x+w*.15,t-s*.18);b.lineTo(x-w*.15,t-s*.24);b.fill()}}
- [[60,455,170],[150,440,120],[235,450,145],[430,442,90],[820,440,95],[1010,445,130],[1110,455,175],[1220,460,205]].forEach(function(t){tree(t[0],t[1],t[2])});
- b.fillStyle='#d5e6ee';ell(b,640,672,560,84);b.fillStyle='#2f8fa8';ell(b,640,676,540,72);b.fillStyle='#46a9bf';ell(b,600,664,440,42)})();
-var flakes=[],actors=[],known={},sparks=[],n;
-for(n=0;n<70;n++)flakes.push({x:rnd(0,W),y:rnd(0,H),r:rnd(1.5,4),v:rnd(18,50),p:rnd(0,6)});
+/* The sky drifts through the scene's skies, SKY seconds each. A changing picture may also stop a TV dimming itself. */
+var SKY=120,bg=layer(),old=layer(),fade=0,skyNext=0,skies=[],scene;
+function setScene(id){if(!SCENES[id])id='snow';if(scene===SCENES[id])return;
+ var start=!scene,land=newLand(id),i,o;old.getContext('2d').drawImage(bg,0,0);scene=SCENES[id];fade=start?0:1;skyNext=0;
+ for(i=0;i<scene.skies.length;i++){skies[i]=skies[i]||layer();paint(skies[i],land,scene.skies[i])}
+ flakes=[];o=scene.bits;for(i=0;i<o.n;i++)flakes.push({x:rnd(0,W),y:rnd(0,H),r:o.r*rnd(.6,1.4),v:o.v*rnd(.6,1.4),p:rnd(0,6),c:o.c[i%o.c.length]});
+ if(start)requestAnimationFrame(frame)}
+function sky(t){var N=scene.skies.length,p=t/SKY,i=Math.floor(p)%N,f=Math.max(0,(p%1-.3)/.7),b=bg.getContext('2d');f=f*f*(3-2*f);
+ b.globalAlpha=1;b.drawImage(skies[i],0,0);b.globalAlpha=f;b.drawImage(skies[(i+1)%N],0,0)}
+var flakes=[],actors=[],known={},sparks=[];
 function sprite(im,w){var c=document.createElement('canvas');c.width=w;c.height=Math.max(1,Math.round(w*im.height/im.width));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 function add(d,fresh){var im=new Image();im.onload=function(){if(!known[d.id])return;
   var w=SIZE[d.kind]*Math.min(1,im.width/im.height+.15),lo=d.kind=='bird'?90:d.kind=='fish'?655:490,hi=d.kind=='bird'?300:d.kind=='fish'?690:590;
@@ -58,6 +54,7 @@ function step(a,t,dt){a.age+=dt;var sp=0,lift=0,rot=0,sx=1,sy=1,ph;
  else{sp=48;lift=Math.sin(t*1.6+a.p)*5}
  a.x+=sp*a.v*a.dir*dt;var e=a.k=='fish'?230:90;if(a.x<e)a.dir=1;if(a.x>W-e)a.dir=-1;
  var x=a.x,y=a.y,z=a.k=='bird'||a.k=='fish'?1:.75+(a.y-490)/250;
+ if(a.k=='fish'&&scene.sea)y=250+(a.y-655)*10;   /* fish leave the pond and swim everywhere */
  if(a.age<3){var m=a.age<2.2?0:(a.age-2.2)/.8;m=m*m*(3-2*m);var pop=Math.min(1,a.age/.4),big=2*pop*(1+.12*Math.sin(a.age*9)*Math.max(0,1-a.age));
   x=W/2+(x-W/2)*m;y=H/2+170+(y-H/2-170)*m;z=big+(z-big)*m;lift*=m}
  if(a.k!='bird'&&a.k!='fish'&&a.age>3){g.fillStyle='rgba(40,80,100,.18)';ell(g,x,y,a.w*.36*z*(1-lift/200),8*z)}
@@ -65,21 +62,22 @@ function step(a,t,dt){a.age+=dt;var sp=0,lift=0,rot=0,sx=1,sy=1,ph;
  if(a.n){var zz=Math.max(1,z*.9),nw=a.nw*zz,nh=a.nh*zz,ny=y-lift-h*z*sy-nh-14;
   g.fillStyle='rgba(255,255,255,.82)';g.fillRect(x-nw/2-8,ny-4,nw+16,nh+8);g.drawImage(a.n,x-nw/2,ny,nw,nh)}}
 var last=0;
-function frame(ms){var t=ms/1000,dt=Math.min(.05,t-last),i,f;last=t;g.drawImage(bg,0,0);
- g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=2;for(i=0;i<5;i++){var rx=360+i*140+Math.sin(t*.5+i)*20;g.beginPath();g.moveTo(rx,640+i%3*22);g.lineTo(rx+60,640+i%3*22);g.stroke()}
+function frame(ms){var t=ms/1000,dt=Math.min(.05,t-last),i,f;last=t;if(t>=skyNext){sky(t);skyNext=t+1}g.drawImage(bg,0,0);
+ if(fade>0){g.globalAlpha=fade;g.drawImage(old,0,0);g.globalAlpha=1;fade-=dt}
+ g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=2;if(!scene.sea)for(i=0;i<5;i++){var rx=360+i*140+Math.sin(t*.5+i)*20;g.beginPath();g.moveTo(rx,640+i%3*22);g.lineTo(rx+60,640+i%3*22);g.stroke()}
  actors.sort(function(a,b){return (a.age<3)-(b.age<3)||a.y-b.y});for(i=0;i<actors.length;i++)step(actors[i],t,dt);
- g.fillStyle='#fff';for(i=0;i<flakes.length;i++){f=flakes[i];f.y+=f.v*dt;if(f.y>H+5){f.y=-5;f.x=rnd(0,W)}g.beginPath();g.arc(f.x+Math.sin(t+f.p)*14,f.y,f.r,0,7);g.fill()}
+ for(i=0;i<flakes.length;i++){f=flakes[i];f.y+=f.v*dt;if(f.y>H+9){f.y=-9;f.x=rnd(0,W)}if(f.y<-9){f.y=H+9;f.x=rnd(0,W)}
+  g.beginPath();g.arc(f.x+Math.sin(t+f.p)*14,f.y,f.r,0,7);if(scene.bits.ring){g.strokeStyle=f.c;g.stroke()}else{g.fillStyle=f.c;g.fill()}}
  for(i=sparks.length-1;i>=0;i--){f=sparks[i];f.t+=dt;if(f.t>1.2){sparks.splice(i,1);continue}g.globalAlpha=1-f.t/1.2;g.fillStyle=f.c;g.fillRect(f.x+Math.cos(f.a)*f.v*f.t,f.y+Math.sin(f.a)*f.v*f.t+200*f.t*f.t,10,10)}g.globalAlpha=1;
  requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
 /* Help card. The remote's Select button calls toggleHelp(). */
 var help=document.getElementById('help'),qr=document.getElementById('qr'),shown=true,url;
 function draw(){help.style.display=shown&&url!==undefined?'':'none'}
 function toggleHelp(){shown=!shown;draw()}
 function info(){var r=new XMLHttpRequest();r.open('GET','/api/info?'+Date.now());r.timeout=5000;
- r.onloadend=function(){if(r.status==200){var u=JSON.parse(r.responseText).url;if(u!==url){url=u;
+ r.onloadend=function(){if(r.status==200){var o=JSON.parse(r.responseText),u=o.url;setScene(o.background);if(u!==url){url=u;
    qr.style.display=u?'':'none';if(u)qr.src='/qr.svg?'+encodeURIComponent(u);
    document.getElementById('off').style.display=u?'none':'';draw()}}
-  setTimeout(info,5000)};r.send()}
+  setTimeout(info,2000)};r.send()}
 info();
 </script></html>

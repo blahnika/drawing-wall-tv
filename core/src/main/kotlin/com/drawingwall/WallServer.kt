@@ -30,9 +30,11 @@ class WallServer(
     private fun get(uri: String): Response = when {
         uri == "/" -> page("www/scan.html")
         uri == "/tv" -> page("www/tv.html")
+        uri == "/scenes.js" -> asset("www/scenes.js")?.let { reply(200, "text/javascript; charset=utf-8", it) } ?: missing()
         uri == "/print" -> reply(200, HTML, printPage().toByteArray())
         uri == "/api/drawings" -> json(200, store.list())
-        uri == "/api/info" -> json(200, JSONObject().put("url", address() ?: JSONObject.NULL).toString())
+        uri == "/api/info" -> json(200, JSONObject().put("url", address() ?: JSONObject.NULL)
+            .put("background", store.background).toString())
         uri == "/qr.svg" -> address()?.let { reply(200, "image/svg+xml", qr(it).toByteArray()) } ?: missing()
         uri.startsWith("/img/") ->
             store.image(uri.removePrefix("/img/"))?.let { png(it) } ?: missing()
@@ -55,10 +57,11 @@ class WallServer(
                 error(422, e.message!!)
             }
         }
-        val id = s.uri.removePrefix("/api/delete/")
-        if (!DrawingStore.ID.matches(id)) return missing()
+        val background = s.uri.startsWith("/api/background/")
+        val id = s.uri.removePrefix(if (background) "/api/background/" else "/api/delete/")
+        if (!(if (background) DrawingStore.BACKGROUND else DrawingStore.ID).matches(id)) return missing()
         readBody(s, s.headers["content-length"]?.toIntOrNull()?.coerceIn(0, 65536) ?: 0)
-        store.remove(id)
+        if (background) store.background = id else store.remove(id)
         return json(200, """{"ok":true}""")
     }
 
