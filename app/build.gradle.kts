@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,6 +14,18 @@ android {
         versionCode = 1
         versionName = "1.0"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+    }
+    // The release key stays outside the repo. Without it, the release APK is built unsigned.
+    val signing = File(System.getProperty("user.home"), ".drawing-wall-signing/signing.properties")
+    if (signing.isFile) {
+        val p = Properties().apply { signing.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = File(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

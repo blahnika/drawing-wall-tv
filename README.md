@@ -39,6 +39,20 @@ Works on a Fire TV Stick 4K Max with Fire OS 8 and a Fire TV Cube with Fire OS 7
 QR code and drawings. It needs an Android-based Fire OS and won't install on
 Vega OS.
 
+### On the TV, with no computer
+
+1. Install the free **Downloader** app from the Amazon Appstore.
+2. Turn on **Install unknown apps** for Downloader in the developer options. If they're missing, press
+   Select seven times on the device name under About.
+3. In Downloader, enter this link, then install:
+
+       https://github.com/blahnika/drawing-wall-tv/releases/latest/download/drawing-wall-tv.apk
+
+To update, do step 3 again. Saved drawings are kept. If the TV has a copy you built yourself, uninstall
+it first, which removes its drawings.
+
+### From a Mac, to build it yourself
+
 1. On the TV, turn on ADB debugging in the developer options. If they're missing, press Select seven
    times on the device name under About.
 2. Find the TV's IP address under About > Network.
