@@ -1,7 +1,7 @@
 # Drawing Wall TV
 
-Color a sheet, photograph it with a phone or tablet, and watch it come alive on a Fire TV Stick.
-The Stick does all the work: no computer, cloud or internet is needed once the app is installed.
+Color a sheet, photograph it with a phone or tablet, and watch it come alive on a Fire TV Stick
+or Cube. The Fire TV does all the work: no computer, cloud or internet is needed once the app is installed.
 
 ## How to use it
 
@@ -35,7 +35,8 @@ it runs, and four of the scenes go from day to night and back every 8 minutes.
 
 ## Install it on a Fire TV
 
-Works on a Fire TV Stick 4K Max with Fire OS 8. It needs an Android-based Fire OS and won't install on
+Works on a Fire TV Stick 4K Max with Fire OS 8 and a Fire TV Cube with Fire OS 7. Each TV has its own
+QR code and drawings. It needs an Android-based Fire OS and won't install on
 Vega OS.
 
 1. On the TV, turn on ADB debugging in the developer options. If they're missing, press Select seven
@@ -47,6 +48,7 @@ Vega OS.
        ./gradlew :app:installDebug
 
 4. Accept the prompt on the TV. If the first try says "failed to authenticate", connect again.
+   "Unauthorized" means the prompt is still waiting on the TV.
 
 If `adb` isn't found, use `~/Library/Android/sdk/platform-tools/adb`. Close any running emulator
 first, because `installDebug` installs on every connected device.

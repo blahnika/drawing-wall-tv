@@ -23,5 +23,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 
 dependencies {
     implementation(project(":core"))
-    implementation("org.opencv:opencv:4.10.0")   // 4.12 crashes when scanning on the Apple silicon TV emulator
+    // 4.12 to 4.14 crash on the Apple silicon TV emulator. 4.11 supports 16 KB devices except for its
+    // libc++_shared.so, so src/main/jniLibs replaces that file with the one from OpenCV 4.12.
+    implementation("org.opencv:opencv:4.11.0")
 }

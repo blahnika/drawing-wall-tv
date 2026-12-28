@@ -37,8 +37,10 @@ run the app. Phones can't reach the emulator, so send it a test photo from the M
 
 - `Sheets.kt` must match `templates.py`. Add animals only at the end of `KINDS`; marker ids depend on order.
 - NanoHTTPD 2.3.1's `parseBody()` crashes on normal photos. `WallServer.firstFile()` replaces it.
-- `core` compiles against desktop OpenCV 4.9 and runs on Android OpenCV 4.10. Use APIs found in both.
-  Android OpenCV 4.12 crashes when scanning on the Apple silicon TV emulator (SIGILL in `warpPerspective`).
+- `core` compiles against desktop OpenCV 4.9 and runs on Android OpenCV 4.11. Use APIs found in both.
+  Android OpenCV 4.12, 4.13 and 4.14 crash on the Apple silicon TV emulator (SIGILL).
+- `app/src/main/jniLibs` holds the arm64 `libc++_shared.so` from OpenCV 4.12, because the one in 4.11 doesn't
+  support devices with 16 KB memory pages. Remove it when OpenCV is upgraded.
 - To add a background, add an entry to `SCENES` in `scenes.js`. The phone button appears by itself.
   Keep the sky, ground and water in the same places so the animals fit.
 - Release every Mat (use `MatPool`). Scans run one at a time.
@@ -59,10 +61,14 @@ run the app. Phones can't reach the emulator, so send it a test photo from the M
   - Select toggles the help card. Home, Back, quick reopening and restarting work, and drawings are kept.
   - The screen stayed on for over 15 minutes with no remote input.
 - Backgrounds: all six switch from the phone page in Chrome on the Mac.
+- Tested on December 28, 2026 on a Fire TV Cube (`AFTGAZL`, Fire OS 7.7.1.8, API 28, 32-bit ARM) with OpenCV 4.11:
+  - All five test photos scan, in 0.7 to 1.6 seconds. `two-corners.jpg` returns the friendly 422.
+  - All six backgrounds run at about 60 frames per second with 5 drawings.
 
 ## Still to check
 
-1. The six backgrounds and the day-to-night sky run smoothly on the Fire TV Stick.
+1. The six backgrounds and the day-to-night sky run smoothly on the Fire TV Stick, and scanning still
+   works there with OpenCV 4.11.
 2. The app and its banner show in the Fire TV's app list.
 3. The wall recovers after turning Wi-Fi off and on.
 4. Real sheets scan from both an iPhone and an iPad.
