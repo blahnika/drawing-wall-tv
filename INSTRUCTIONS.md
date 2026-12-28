@@ -64,14 +64,16 @@ run the app. Phones can't reach the emulator, so send it a test photo from the M
 - Tested on December 28, 2026 on a Fire TV Cube (`AFTGAZL`, Fire OS 7.7.1.8, API 28, 32-bit ARM) with OpenCV 4.11:
   - All five test photos scan, in 0.7 to 1.6 seconds. `two-corners.jpg` returns the friendly 422.
   - All six backgrounds run at about 60 frames per second with 5 drawings.
+- Tested the same version on December 28, 2026 on the Fire TV Stick 4K Max:
+  - Updating kept all 9 saved drawings.
+  - All five test photos scan, in 1.5 to 2.7 seconds.
+  - All six backgrounds run at about 60 frames per second with 9 drawings.
 
 ## Still to check
 
-1. The six backgrounds and the day-to-night sky run smoothly on the Fire TV Stick, and scanning still
-   works there with OpenCV 4.11.
-2. The app and its banner show in the Fire TV's app list.
-3. The wall recovers after turning Wi-Fi off and on.
-4. Real sheets scan from both an iPhone and an iPad.
+1. The app and its banner show in the Fire TV's app list.
+2. The wall recovers after turning Wi-Fi off and on.
+3. Real sheets scan from both an iPhone and an iPad.
 
 If animation ever gets slow, first reduce the canvas size, sprite size or fish/bird strip count (`N`)
 in `tv.html`.
